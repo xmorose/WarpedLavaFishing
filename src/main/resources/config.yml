@@ -37,3 +37,45 @@ lure-ticks-per-level: 100
 vehicle-item:
   material: MAP
   custom-model-data: 1013
+
+# -----------------------------------------------------------------------------
+# Catches
+# -----------------------------------------------------------------------------
+# What players reel in. One entry is picked per catch, weighted by `weight`
+# (higher = more common). `min`/`max` set the stack size (optional, default 1).
+# The plugin works fully standalone with this list — no loot plugin required.
+# If a loot plugin (e.g. RoseLoot) listens to the fishing event, it can still
+# override or add to these drops.
+catches:
+  - material: COOKED_COD
+    weight: 25
+  - material: MAGMA_CREAM
+    weight: 20
+  - material: BLAZE_POWDER
+    weight: 15
+  - material: CHARCOAL
+    weight: 15
+    min: 1
+    max: 3
+  - material: GOLD_NUGGET
+    weight: 12
+    min: 1
+    max: 5
+  - material: QUARTZ
+    weight: 10
+    min: 1
+    max: 3
+  - material: BLAZE_ROD
+    weight: 7
+  - material: GOLD_INGOT
+    weight: 4
+  - material: FIRE_CHARGE
+    weight: 3
+  - material: GLOWSTONE
+    weight: 2
+
+# XP dropped per catch, chosen at random between min and max. Set both to 0 to
+# disable XP from lava fishing entirely.
+experience:
+  min: 1
+  max: 6

@@ -140,8 +140,9 @@ public class LavaHook {
 
         Location hookLoc = hook.getLocation();
 
+        ItemStack caught = plugin.getCatchTable().roll();
         Item dummyItem = hookLoc.getWorld().spawn(hookLoc, Item.class, item -> {
-            item.setItemStack(new ItemStack(Material.COD));
+            item.setItemStack(caught);
             item.setPickupDelay(Integer.MAX_VALUE);
             item.setInvulnerable(true);
             item.setVisualFire(false);
@@ -156,7 +157,7 @@ public class LavaHook {
                 dz * 0.1
         ));
 
-        int exp = ThreadLocalRandom.current().nextInt(1, 7);
+        int exp = rollExp();
 
         PlayerFishEvent fishEvent = new PlayerFishEvent(player, dummyItem, hook, hand, PlayerFishEvent.State.CAUGHT_FISH);
         fishEvent.setExpToDrop(exp);
@@ -179,6 +180,12 @@ public class LavaHook {
 
         hook.remove();
         return true;
+    }
+
+    private int rollExp() {
+        int min = Math.max(0, plugin.getConfig().getInt("experience.min", 1));
+        int max = Math.max(min, plugin.getConfig().getInt("experience.max", 6));
+        return min == max ? min : ThreadLocalRandom.current().nextInt(min, max + 1);
     }
 
     public void remove() {

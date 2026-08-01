@@ -60,6 +60,9 @@ public class LavaFishingListener implements Listener {
     }
 
     private void onCast(FishHook hook, Player player) {
+        if (!player.hasPermission("warpedlavafishing.use")) {
+            return;
+        }
         List<String> allowedWorlds = plugin.getConfig().getStringList("allowed-worlds");
         if (!allowedWorlds.isEmpty() && !allowedWorlds.contains(hook.getWorld().getName())) {
             return;

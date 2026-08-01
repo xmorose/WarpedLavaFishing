@@ -1,65 +1,56 @@
 # WarpedLavaFishing
 
-A Paper plugin that lets players fish in lava with full vanilla-style bobbing, biting, and reel-in mechanics.
+Fish in lava. The bobber floats, fish come in, you get a bite and reel it — the
+same loop as vanilla water fishing, themed for lava with its own particles and
+sounds.
 
-## Features
+Needs Paper 1.21.4+ and Java 21.
 
-- Cast into lava and watch the bobber float on the surface
-- Fish state machine with wait → approach → bite phases
-- Lure enchantment support
-- Per-world gating
-- Themed particles and sounds (soul fire, dripping lava, creaking heart)
-- Fires standard `PlayerFishEvent.CAUGHT_FISH` so other plugins (loot tables, stats, advancements) still see the catch
+**The included resource pack is required.** It hides the carrier item that makes
+the bobber float on lava. Without it, players see an item sitting on the lava
+surface instead of a bobber.
 
-## Requirements
+## Install
 
-- Paper 1.21+
-- Java 21
-- A server resource pack (see below)
+1. Put the jar in `plugins/`.
+2. Install the pack: drop the whole `resourcepack/` folder in as a standalone
+   pack, or copy just its `assets/` into a pack you already use. Skip this and
+   the bobber's carrier item shows up floating on the lava.
+3. Start the server, edit `plugins/WarpedLavaFishing/config.yml`, then
+   `/lavafishing reload`.
 
-## Installation
+## Config
 
-1. Drop `WarpedLavaFishing-1.0.0.jar` into your server's `plugins/` folder
-2. Start the server once to generate the default config
-3. Edit `plugins/WarpedLavaFishing/config.yml`
-4. Reload or restart
+It's all commented in `config.yml`:
 
-## Configuration
+- `allowed-worlds` — where it works (empty = everywhere)
+- `min-wait-ticks` / `max-wait-ticks` — wait before a bite
+- `lure-ticks-per-level` — how much each Lure level cuts the wait (100 = vanilla)
+- `catches` — weighted loot list: material, weight, optional min/max stack size
+- `experience` — XP per catch
+- `vehicle-item` — the carrier item the pack hides (see below)
 
-```yaml
-allowed-worlds: []           # empty = all worlds
+Catches work on their own, no loot plugin needed. It fires a real
+`PlayerFishEvent.CAUGHT_FISH`, so if you'd rather drive drops from RoseLoot or
+similar, that still works.
 
-min-wait-ticks: 100          # fastest wait before a fish takes interest
-max-wait-ticks: 600          # slowest wait
-lure-ticks-per-level: 100    # Lure subtracts this per level (100 = vanilla)
+## Commands
 
-vehicle-item:
-  material: MAP
-  custom-model-data: 1013
-```
+`/lavafishing reload` reloads the config (`warpedlavafishing.admin`).
+`warpedlavafishing.use` controls who can lava fish, on for everyone by default.
 
-### The vehicle item
+## The carrier item
 
-Vanilla FishHooks ignore velocity packets, so the plugin mounts them on a snowball projectile and drives that instead. Snowballs can't actually be made invisible through the API — `setInvisible(true)` is silently ignored by the client renderer for projectile entities. The workaround is to set the snowball's carried item to something your resource pack renders as empty.
+A FishHook overwrites any velocity you give it every tick, so you can't bob it
+on lava from outside. Instead the plugin spawns a gravity-less snowball, makes
+the hook ride it as a passenger, and drives the snowball. Snowballs render as
+whatever item they hold and can't be hidden through the API, so the carrier is a
+MAP with custom model data 1013 that the bundled pack renders as nothing.
 
-**You need a server resource pack** that defines an empty/invisible model for the configured `material` + `custom-model-data`. Without it, players will see this item bobbing alongside their fishing hook.
-
-If you don't have a resource pack, set `custom-model-data: 0` and pick a small thematic material — it will still be visible, but at least intentional.
-
-## How it works
-
-Vanilla's `FishingHook.tick()` only recognizes water as a fluid, so a hook cast into lava just sinks. On top of that, `setVelocity()` on a FishHook is overwritten every tick by its own movement code, so you can't bob it from outside.
-
-To work around both, the plugin:
-
-1. Polls the hook after a cast; if it touches lava, spawns an invisible `Snowball` with physics disabled
-2. Mounts the FishHook as a passenger on the snowball
-3. Drives the snowball's velocity each tick with its own spring-based buoyancy math
-4. Runs a fishing state machine (wait → approach → bite)
-5. Intercepts `PlayerFishEvent.REEL_IN` and spawns a caught item flying toward the player
-
-The hook visually rides the snowball because vanilla's passenger system positions passengers to match their vehicle.
+If you change `vehicle-item` in the config, change the matching entry in the
+pack's `map.json` too. Running without a pack: set `custom-model-data: 0` and
+pick a small material so it's at least intentional.
 
 ## License
 
-[AGPL-3.0](LICENSE)
+See the EULA selected on the resource's listing page.

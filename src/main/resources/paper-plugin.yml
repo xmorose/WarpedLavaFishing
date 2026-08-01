@@ -2,4 +2,12 @@ name: WarpedLavaFishing
 version: '1.0.0'
 main: dev.morose.warpedlavafishing.WarpedLavaFishing
 api-version: '1.21'
+author: morose
 description: Fish in lava with full bobbing physics, biting, and reel-in mechanics.
+permissions:
+  warpedlavafishing.use:
+    description: Allows the player to fish in lava
+    default: true
+  warpedlavafishing.admin:
+    description: Access to WarpedLavaFishing admin commands
+    default: op
